@@ -1,16 +1,36 @@
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+build/
+/captures
+
+# Native build output
+.cxx/
+.externalNativeBuild/
+
+# Local SDK paths, machine specific
+local.properties
+
+# Android Studio
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
+/.idea/caches/
+/.idea/libraries/
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/androidTestResultsUserPreferences.xml
+/OpenCV/.idea/
+
+# Build outputs
+*.apk
+*.aab
+*.hprof
+
+# OS files
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-OpenCV/build/
+Thumbs.db
+
+# Local scratch copy, not part of the project
+/repo/
