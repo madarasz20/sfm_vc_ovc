@@ -9,10 +9,10 @@ class AnchorMatcher {
     private val matcher = BFMatcher.create(Core.NORM_HAMMING, false)
 
     /**
-     * anchor3D: List<Point3>      – 3D anchor points
-     * anchorDesc: Mat             – descriptors for anchor3D
-     * keypoints: MatOfKeyPoint    – new frame keypoints
-     * descriptors: Mat            – descriptors for new frame
+     * anchor3D: List<Point3>      - 3D anchor points
+     * anchorDesc: Mat             - descriptors for anchor3D
+     * keypoints: MatOfKeyPoint    - new frame keypoints
+     * descriptors: Mat            - descriptors for new frame
      */
     fun match3DTo2D(
         anchor3D: List<Point3>,

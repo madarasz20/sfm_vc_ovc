@@ -19,7 +19,7 @@ import kotlin.math.sqrt
  * a recoverPose-hoz hasonloan egysegnyi hosszu eltolassal.
  *
  * Ellenorzes: minden kep regisztralodik, es a kamerak egymas kozti tavolsag-aranyai egyeznek
- * a valodival – vagyis a skala nem sodrodik (ez volt a regi lancolas hibaja).
+ * a valodival - vagyis a skala nem sodrodik (ez volt a regi lancolas hibaja).
  */
 @RunWith(AndroidJUnit4::class)
 class IncrementalReconstructorTest {

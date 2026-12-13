@@ -23,7 +23,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
         private const val TAG = "BundleAdjuster"
         private const val MAX_ITERATIONS = 20
         private const val CONVERGENCE_THRESHOLD = 0.0001  // stop if improvement < 0.1%
-        private const val MAX_REPROJ_ERROR = 8.0         // px — points above this are outliers
+        private const val MAX_REPROJ_ERROR = 8.0         // px - points above this are outliers
         private const val MIN_TRACK_LENGTH = 2           // point must be seen in at least 2 views
     }
 
@@ -101,7 +101,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
         return BAResult(points3D, rotations, translations, finalError)
     }
 
-    // ── Step 1: Refine each camera pose given current 3D points ──────────────
+    // Step 1: Refine each camera pose given current 3D points
 
     private fun refineCameraPoses(
         points3D: List<Point3>,
@@ -126,7 +126,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
             }
         }
 
-        // Skip frame 0 — it's the reference frame, keep it fixed
+        // Skip frame 0 - it's the reference frame, keep it fixed
         for (f in 1 until nFrames) {
             val obs = frameObs[f]
             if (obs.size < 6) continue
@@ -144,7 +144,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
                     objPts, imgPts, K, distCoeffs,
                     rvec, tvec,
                     true,   // useExtrinsicGuess
-                    50,     // fewer iterations — we're already near the solution
+                    50,     // fewer iterations - we're already near the solution
                     MAX_REPROJ_ERROR.toFloat(),
                     0.99,
                     inliers
@@ -159,7 +159,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
             val Rnew = Mat()
             Calib3d.Rodrigues(rvec, Rnew)
 
-            // Sanity check — reject wild pose jumps
+            // Sanity check - reject wild pose jumps
             if (poseJumpIsReasonable(rotations[f], Rnew, translations[f], tvec)) {
                 rotations[f]    = Rnew
                 translations[f] = tvec
@@ -167,7 +167,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
         }
     }
 
-    // ── Step 2: Refine each 3D point given current camera poses ──────────────
+    // Step 2: Refine each 3D point given current camera poses
 
     private fun refinePoints(
         points3D: MutableList<Point3>,
@@ -206,7 +206,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
         }
     }
 
-    // ── Step 3: Remove points with high reprojection error ───────────────────
+    // Step 3: Remove points with high reprojection error
 
     private fun removeOutlierPoints(
         points3D: MutableList<Point3>,
@@ -241,7 +241,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
         return toRemove.size
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // Helpers
 
     private fun computeMeanReprojError(
         points3D: List<Point3>,
@@ -295,7 +295,7 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
             val rvec   = Mat()
             Calib3d.Rodrigues(R, rvec)
 
-            // Zero distortion for speed in inner loop — D already applied during undistortion
+            // Zero distortion for speed in inner loop - D already applied during undistortion
             Calib3d.projectPoints(objPts, rvec, t, K, MatOfDouble(0.0,0.0,0.0,0.0,0.0), imgPts)
 
             val proj = imgPts.toArray()
@@ -401,6 +401,6 @@ class BundleAdjuster(private val K: Mat, private val D: Mat) {
         // Only reject if rotation matrix is invalid (not orthogonal)
         val det = Mat()
         val detVal = Core.determinant(Rnew)
-        return detVal > 0.9 && detVal < 1.1  // valid rotation matrix has det ≈ 1
+        return detVal > 0.9 && detVal < 1.1  // valid rotation matrix has det ~ 1
     }
 }

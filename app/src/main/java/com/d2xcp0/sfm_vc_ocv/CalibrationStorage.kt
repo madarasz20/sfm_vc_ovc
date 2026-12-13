@@ -16,7 +16,7 @@ object CalibrationStorage {
         val file = context.getFileStreamPath("calibration.json")
         file.writeText(obj.toString())
 
-        android.util.Log.i("CALIB", "Saved calibration.json → ${file.absolutePath}")
+        android.util.Log.i("CALIB", "Saved calibration.json -> ${file.absolutePath}")
         Log.i("CALIB", "Saving to: ${file.absolutePath}")
 
     }

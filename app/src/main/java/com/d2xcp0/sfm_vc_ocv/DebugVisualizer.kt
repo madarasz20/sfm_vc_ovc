@@ -19,7 +19,7 @@ object DebugVisualizer {
         name: String
     ) {
         try {
-            // Rotate images 90° for display — source images are 1440x1080 landscape
+            // Rotate images 90 deg for display - source images are 1440x1080 landscape
             // but phone is held portrait, so rotate before stitching the composite
             val rot1 = rotateMat90(img1)
             val rot2 = rotateMat90(img2)
@@ -50,14 +50,14 @@ object DebugVisualizer {
         }
     }
 
-    // Rotate Mat 90° clockwise: (x, y) in WxH → (H-1-y, x) in HxW
+    // Rotate Mat 90 deg clockwise: (x, y) in WxH -> (H-1-y, x) in HxW
     private fun rotateMat90(src: Mat): Mat {
         val dst = Mat()
         Core.rotate(src, dst, Core.ROTATE_90_CLOCKWISE)
         return dst
     }
 
-    // Transform keypoint coordinates for 90° clockwise rotation
+    // Transform keypoint coordinates for 90 deg clockwise rotation
     // Original: (x, y) in image of width W, height H
     // Rotated:  (H - 1 - y, x) in image of width H, height W
     private fun rotateKeypoints(kp: MatOfKeyPoint, srcWidth: Int, srcHeight: Int): MatOfKeyPoint {

@@ -127,7 +127,7 @@ class Camera2CaptureManager(
                     "distortionOff=$supportsDistortionOff locked=${CaptureLock.isLocked}"
         )
 
-// IMPORTANT: call after jpegSize is known
+// Must run after jpegSize is set
         //extractCameraCalibration(characteristics)
 
         Log.i(tag, "Using cameraId=$cameraId jpegSize=$jpegSize")

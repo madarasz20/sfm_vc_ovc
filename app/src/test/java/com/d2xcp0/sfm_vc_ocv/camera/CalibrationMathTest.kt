@@ -12,7 +12,7 @@ import org.junit.Test
  */
 class CalibrationMathTest {
 
-    // U9a: a tesztsorozat adatai (28 mm-ekvivalens, 1440x1080) -> fx = fy ≈ 1164,87 px, fopont a kep kozepen
+    // U9a: a tesztsorozat adatai (28 mm-ekvivalens, 1440x1080) -> fx = fy ~ 1164,87 px, fopont a kep kozepen
     @Test
     fun exifIntrinsicsForTestImages() {
         val (fx, fy, cx, cy) = CalibrationMath.intrinsicsFromExif(28, 1440, 1080)

@@ -34,14 +34,14 @@ class Triangulator(private val K: Mat) {
     companion object {
         private const val TAG = "Triangulator"
 
-        // FIX 1: Tightened from 5000 — for a small object at ~30–50cm,
+        // For a small object at ~30-50 cm,
         // valid Z in normalized camera coords should stay well under 100.
         // Anything beyond this is almost certainly a degenerate triangulation.
         private const val MAX_DEPTH = 100.0
 
-        // FIX 2: Minimum triangulation angle in degrees.
+        // Minimum triangulation angle in degrees.
         // Points triangulated from nearly parallel rays are numerically
-        // unstable — they pass the Z > 0 check but land at wrong depths.
+        // unstable - they pass the Z > 0 check but land at wrong depths.
         private const val MIN_ANGLE_DEG = 1.0   //1.0
     }
 
@@ -152,7 +152,7 @@ class Triangulator(private val K: Mat) {
                 continue
             }
 
-            // FIX 1: Tighter depth bound appropriate for small object scanning
+            // Depth bound for small object scanning (disabled)
             /*if (Z > MAX_DEPTH) {
                 rejectedDepth++
                 continue
@@ -162,7 +162,7 @@ class Triangulator(private val K: Mat) {
                 continue
             }
 
-            // FIX 2: Triangulation angle check.
+            // Triangulation angle check.
             // Points from nearly parallel rays are numerically unreliable.
             // Even if Z > 0, they can be at wildly wrong depths.
             val angle = triangulationAngle(X, Y, Z, C1, C2)
@@ -249,7 +249,7 @@ class Triangulator(private val K: Mat) {
         return Math.toDegrees(Math.acos(cosAngle))
     }
 
-    // MAD-based depth filter — robust to outliers unlike percentile clipping
+    // MAD-based depth filter - robust to outliers unlike percentile clipping
     private fun filterByMAD(points: List<TriangulatedPoint>): List<TriangulatedPoint> {
         if (points.size < 10) return points
 
@@ -259,7 +259,7 @@ class Triangulator(private val K: Mat) {
         val mad = depths.map { Math.abs(it - median) }.sorted()[n / 2]
 
         // Degenerate case: all points at same depth (e.g. flat wall)
-        // Don't filter in this case — keep everything
+        // Don't filter in this case - keep everything
         if (mad < 1e-9) return points
 
         val threshold = 3.0 * (mad / 0.6745)

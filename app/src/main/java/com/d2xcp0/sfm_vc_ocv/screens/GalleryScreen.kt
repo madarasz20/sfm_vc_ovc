@@ -22,7 +22,7 @@ import coil.transform.Transformation
 import android.graphics.Bitmap
 import android.graphics.Matrix
 
-// Display-only rotation — does not affect SfM pipeline
+// Display-only rotation - does not affect SfM pipeline
 class RotateTransformation(private val degrees: Float) : Transformation {
     override val cacheKey = "rotate_$degrees"
     override suspend fun transform(input: Bitmap, size: coil.size.Size): Bitmap {

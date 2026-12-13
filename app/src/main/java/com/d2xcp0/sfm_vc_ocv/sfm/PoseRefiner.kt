@@ -4,9 +4,7 @@ import android.util.Log
 import org.opencv.calib3d.Calib3d
 import org.opencv.core.*
 
-// FIX 1: Accept D (distortion matrix) as a parameter.
-// Previously hardcoded to zero distortion, ignoring the calibration
-// you worked hard to compute. Wrong distortion = wrong refined poses.
+// Refines a camera pose with PnP using the calibrated K and distortion D.
 class PoseRefiner(private val K: Mat, private val D: Mat) {
 
     companion object {
@@ -53,20 +51,18 @@ class PoseRefiner(private val K: Mat, private val D: Mat) {
         Calib3d.Rodrigues(R, rvec)
         val tvec = t.clone()
 
-        // FIX 2: Use solvePnPRansac instead of solvePnP.
-        // SOLVEPNP_ITERATIVE trusts ALL points equally — including noisy
-        // triangulated points. RANSAC rejects outliers before solving,
-        // producing a much more stable pose estimate.
+        // solvePnPRansac instead of plain solvePnP: RANSAC drops noisy
+        // triangulated points before solving, so the pose is more stable.
         val inliersMat = Mat()
         val success = try {
             Calib3d.solvePnPRansac(
                 objPoints,
                 imgPoints,
                 K,
-                distCoeffs,                          // FIX 1: real distortion coefficients
+                distCoeffs,                          // calibrated distortion coefficients
                 rvec,
                 tvec,
-                true,                       // useExtrinsicGuess — seed with current pose
+                true,                       // useExtrinsicGuess - seed with current pose
                 RANSAC_ITERATIONS,
                 RANSAC_REPROJ_THRESHOLD,    // 4px reprojection threshold
                 RANSAC_CONFIDENCE,
@@ -78,12 +74,12 @@ class PoseRefiner(private val K: Mat, private val D: Mat) {
         }
 
         if (!success) {
-            Log.i(TAG, "PnPRansac failed → keeping original pose.")
+            Log.i(TAG, "PnPRansac failed -> keeping original pose.")
             return fallback
         }
 
 
-        // FIX 3: Check inlier ratio — low ratio means the 3D points
+        // Low inlier ratio means the 3D points
         // are too noisy for a reliable pose estimate.
         val inlierCount = inliersMat.rows()
         val inlierRatio = inlierCount.toFloat() / n
@@ -91,7 +87,7 @@ class PoseRefiner(private val K: Mat, private val D: Mat) {
         Log.i(TAG, "PnP inliers: $inlierCount/$n (ratio=${"%.2f".format(inlierRatio)})")
 
         if (inlierRatio < MIN_INLIER_RATIO) {
-            Log.w(TAG, "PnP inlier ratio too low (${"%.2f".format(inlierRatio)}) → keeping original pose")
+            Log.w(TAG, "PnP inlier ratio too low (${"%.2f".format(inlierRatio)}) -> keeping original pose")
             return fallback
         }
 
@@ -100,18 +96,17 @@ class PoseRefiner(private val K: Mat, private val D: Mat) {
         try {
             Calib3d.Rodrigues(rvec, Rref)
         } catch (e: Exception) {
-            Log.w(TAG, "Rodrigues conversion failed: ${e.message} → keeping original pose")
+            Log.w(TAG, "Rodrigues conversion failed: ${e.message} -> keeping original pose")
             return fallback
         }
 
-        // FIX 4: Verify reprojection error after refinement.
-        // solvePnP success only means convergence — not that it converged
-        // to the right answer. High reprojection error = wrong pose.
+        // Reprojection error check: solvePnP returning true only means it
+        // converged, not that the pose is correct.
         val avgReproj = computeReprojectionError(objPoints, imgPoints, rvec, tvec, distCoeffs)
         Log.i(TAG, "Avg reprojection error: ${"%.2f".format(avgReproj)}px")
 
         if (avgReproj > MAX_REPROJ_ERROR_PX) {
-            Log.w(TAG, "Reprojection error too high (${avgReproj}px) → keeping original pose")
+            Log.w(TAG, "Reprojection error too high (${avgReproj}px) -> keeping original pose")
             return fallback
         }
 

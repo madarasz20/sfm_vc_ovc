@@ -65,7 +65,7 @@ object Camera2CalibrationProvider {
         // A skalazas fekvo (szenzor iranyu) kepet feltetelez; allo kepnel
         // fx/fy es cx/cy felcserelodne, ez rossz K-t adna
         if (targetWidth < targetHeight) {
-            Log.w(TAG, "Portrait image ${targetWidth}x$targetHeight — K scaling assumes landscape sensor orientation!")
+            Log.w(TAG, "Portrait image ${targetWidth}x$targetHeight - K scaling assumes landscape sensor orientation!")
         }
 
         val scaleX = targetWidth.toDouble() / sourceWidth.toDouble()
@@ -88,7 +88,7 @@ object Camera2CalibrationProvider {
         K.put(2, 1, 0.0)
         K.put(2, 2, 1.0)
 
-        // Android [k1, k2, k3, p1, p2] → OpenCV [k1, k2, p1, p2, k3] (CalibrationMath)
+        // Android [k1, k2, k3, p1, p2] -> OpenCV [k1, k2, p1, p2, k3] (CalibrationMath)
         val opencvD = distortion?.let { CalibrationMath.androidToOpenCvDistortion(it) }
         val D = if (opencvD != null) {
             val d = Mat.zeros(1, 5, CvType.CV_64F)

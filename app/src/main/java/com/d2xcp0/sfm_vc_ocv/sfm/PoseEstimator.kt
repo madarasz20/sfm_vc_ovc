@@ -26,9 +26,8 @@ class PoseEstimator(private val K: Mat) {
         val pts1 = MatOfPoint2f(*pts1List.toTypedArray())
         val pts2 = MatOfPoint2f(*pts2List.toTypedArray())
 
-        // FIX 1: Threshold at 2.0px — 1.0px was too strict for a handheld
-        // phone camera with residual distortion and JPEG compression artifacts.
-        // 2.0px is the practical sweet spot for mobile SfM.
+        // RANSAC threshold 2.0 px: 1.0 px rejects too many good matches on a
+        // handheld phone camera (residual distortion, JPEG artifacts).
 
         val eMask = Mat()
 
@@ -41,12 +40,12 @@ class PoseEstimator(private val K: Mat) {
             eMask
         )
 
-        // FIX 2: Check E matrix shape BEFORE the empty check.
+        // Check the E matrix shape as well as emptiness.
         // findEssentialMat can return multiple 3x3 matrices stacked vertically
         // (e.g. 6x3, 9x3). Passing a non-3x3 matrix to recoverPose produces
         // silent garbage poses without throwing any error.
         if (E.empty()) {
-            Log.e(TAG, "Essential matrix estimation failed — empty result")
+            Log.e(TAG, "Essential matrix estimation failed - empty result")
             return identity()
         }
 
@@ -123,7 +122,7 @@ class PoseEstimator(private val K: Mat) {
 
         Log.i(
             TAG,
-            "Pose estimated — matches: ${originalIndexedMatches.size}, " +
+            "Pose estimated - matches: ${originalIndexedMatches.size}, " +
                     "inliers: ${finalIndexed.size}, ratio: ${"%.2f".format(inlierRatio)}"
         )
 
@@ -133,7 +132,7 @@ class PoseEstimator(private val K: Mat) {
             Log.w(
                 TAG,
                 "Low inlier ratio (${"%.2f".format(inlierRatio)}) " +
-                        "— consider checking image overlap or exposure consistency"
+                        "- consider checking image overlap or exposure consistency"
             )
         }
 
@@ -149,18 +148,18 @@ class PoseEstimator(private val K: Mat) {
         val tMag = Math.sqrt(tx.pow(2) + ty.pow(2) + tz.pow(2))
 
         if (!tMag.isFinite() || tMag < 0.001) {
-            Log.w(TAG, "recoverPose returned bad translation magnitude=$tMag → returning identity fallback")
+            Log.w(TAG, "recoverPose returned bad translation magnitude=$tMag -> returning identity fallback")
             return identity()
         }
 
         return R to t
     }
 
-    // Clean helper — avoids repeating the identity/zero boilerplate
+    // Identity rotation and zero translation
     private fun identity(): Pair<Mat, Mat> =
         Mat.eye(3, 3, CvType.CV_64F) to Mat.zeros(3, 1, CvType.CV_64F)
 
-    // Used by the (commented out) homography path — kept for potential re-enable
+    // Used by the (commented out) homography path - kept for potential re-enable
     private fun countPointsInFront(
         K: Mat, R: Mat, t: Mat,
         pts1: MatOfPoint2f, pts2: MatOfPoint2f

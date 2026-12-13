@@ -21,9 +21,9 @@ class CameraCalibrator(private val context: Context) {
     private val TAG = "CALIB"
 
     private val boardSize = Size(9.0, 6.0)
-    private val squareSize = 28.0  // ← CONFIRM this against your actual board
+    private val squareSize = 28.0  // chessboard square size in mm
 
-    // FIX 1: Must match resizeForCalibration() in MainActivity exactly.
+    // Must match resizeForCalibration() in MainActivity.
     // K is only valid for the resolution it was computed at.
     companion object {
         const val TARGET_SIZE = 1200.0
@@ -60,13 +60,12 @@ class CameraCalibrator(private val context: Context) {
                 Imgproc.cvtColor(rgba, gray, Imgproc.COLOR_RGBA2GRAY)
                 rgba.release()
 
-                // FIX 1: Resize calibration images to the same resolution
-                // used by the SfM pipeline. K is only valid at the resolution
-                // it was computed at — this was the root cause of wrong fx/fy/cx/cy.
+                // Resize to the resolution used by the SfM pipeline, since K is
+                // only valid at the resolution it was computed at.
                 val resized = resizeToTarget(gray)
 
                 mats.add(resized)
-                Log.i(TAG, "Loaded $file → ${resized.width()}x${resized.height()}")
+                Log.i(TAG, "Loaded $file -> ${resized.width()}x${resized.height()}")
 
             } catch (e: Exception) {
                 Log.e(TAG, "Failed loading $file: ${e.message}", e)
@@ -108,15 +107,14 @@ class CameraCalibrator(private val context: Context) {
             if (found) {
                 foundCount++
 
-                // FIX 2: Removed redundant cornerSubPix call.
-                // findChessboardCornersSB already performs sub-pixel refinement.
-                // Running it again can slightly degrade accuracy.
+                // No cornerSubPix: findChessboardCornersSB already refines to sub-pixel,
+                // a second pass can slightly reduce accuracy.
 
                 objectPoints.add(objMat.clone())
                 imagePoints.add(corners)
-                Log.i(TAG, "✔ Corners FOUND in image $index")
+                Log.i(TAG, "Corners FOUND in image $index")
             } else {
-                Log.w(TAG, "✘ Corners NOT found in image $index")
+                Log.w(TAG, "Corners NOT found in image $index")
             }
         }
 
@@ -129,11 +127,8 @@ class CameraCalibrator(private val context: Context) {
 
         val K    = Mat.eye(3, 3, CvType.CV_64F)
 
-        // FIX 3: Use 5 distortion coefficients instead of 8.
-        // The 8-coefficient rational model can overfit with ~20 images,
-        // producing a distortion matrix that hurts rather than helps.
-        // Standard 5-coeff (k1, k2, p1, p2, k3) is stable and sufficient
-        // for a phone lens at this image count.
+        // 5 distortion coefficients (k1, k2, p1, p2, k3). The 8-coefficient
+        // rational model overfits with ~20 images; 5 is stable for a phone lens.
         val dist = Mat.zeros(5, 1, CvType.CV_64F)
 
         val rvecs = ArrayList<Mat>()
@@ -142,7 +137,7 @@ class CameraCalibrator(private val context: Context) {
         val rms = Calib3d.calibrateCamera(
             objectPoints,
             imagePoints,
-            images[0].size(),  // now correctly reflects TARGET_SIZE resolution
+            images[0].size(),  // TARGET_SIZE resolution
             K,
             dist,
             rvecs,
@@ -155,7 +150,7 @@ class CameraCalibrator(private val context: Context) {
 
         // RMS above ~1.5px usually means something is wrong
         if (rms > 1.5) {
-            Log.w(TAG, "High RMS error ($rms) — check board images for blur or bad angles")
+            Log.w(TAG, "High RMS error ($rms) - check board images for blur or bad angles")
         }
 
         CalibrationStorage.save(context, K, dist)

@@ -186,7 +186,7 @@ class MainActivity : AppCompatActivity() {
             val ok = calibrator.calibrate(imgs)
 
             if (ok) {
-                // FIX 1: Reload K and D immediately after calibration so the
+                // Reload K and D right after calibration so the
                 // next SfM run uses the freshly computed values without restart.
                 val reloaded = CalibrationStorage.load(this)
                 if (reloaded != null) {
@@ -245,7 +245,7 @@ class MainActivity : AppCompatActivity() {
                             targetHeight = firstImg.rows()
                         )
                     } catch (e: IllegalStateException) {
-                        Log.w("SFM", "Camera2 calibration unavailable (${e.message}) → EXIF fallback")
+                        Log.w("SFM", "Camera2 calibration unavailable (${e.message}) -> EXIF fallback")
                         ExifCalibrationProvider.loadFromImage(
                             this, savedImages.first(), firstImg.cols(), firstImg.rows()
                         )
@@ -269,7 +269,7 @@ class MainActivity : AppCompatActivity() {
                         val diff = Math.abs(fxCam - fxExif) / fxExif * 100.0
                         Log.i("SFM", "Calibration check: fx camera2=${"%.1f".format(fxCam)} exif=${"%.1f".format(fxExif)} diff=${"%.1f".format(diff)}%")
                         if (diff > 10.0) {
-                            Log.w("SFM", "Calibration check: Camera2 and EXIF focal length differ by more than 10% — check K scaling")
+                            Log.w("SFM", "Calibration check: Camera2 and EXIF focal length differ by more than 10% - check K scaling")
                         }
                     } catch (e: Exception) {
                         Log.w("SFM", "Calibration check skipped: ${e.message}")
@@ -388,7 +388,7 @@ class MainActivity : AppCompatActivity() {
                     // Sikertelen pozbecsles eseten identity jon vissza, es a matchek
                     // nincsenek RANSAC-cal szurve: ezek nem kerulhetnek a trackekbe
                     if (isIdentityFallback(trel)) {
-                        Log.w("SfM", "Pair $i-${i+1}: pose estimation failed → pair not used")
+                        Log.w("SfM", "Pair $i-${i+1}: pose estimation failed -> pair not used")
                         if (useIncremental) continue else break
                     }
 
@@ -411,7 +411,7 @@ class MainActivity : AppCompatActivity() {
                     // a pozokat kesobb a PnP szamolja
                     if (useIncremental) {
                         pairPoses[i] = PairPose(Rrel, trel, matches.size, rotationAngleDeg(Rrel))
-                        Log.i("SfM", "Pair $i-${i+1}: inliers=${matches.size} relRot=${"%.1f".format(rotationAngleDeg(Rrel))}°")
+                        Log.i("SfM", "Pair $i-${i+1}: inliers=${matches.size} relRot=${"%.1f".format(rotationAngleDeg(Rrel))} deg")
                         continue
                     }
 
@@ -425,16 +425,16 @@ class MainActivity : AppCompatActivity() {
                     val Rglobal = Mat()
                     Core.gemm(Rrel, Rprev, 1.0, Mat(), 0.0, Rglobal)
 
-                    // After estimatePose, log the RELATIVE rotation angle (this should be 10-15°)
+                    // After estimatePose, log the RELATIVE rotation angle (this should be 10-15 deg)
                     val relAngle = rotationAngleDeg(Rrel)
 
                     // After computing Rglobal, log the GLOBAL rotation angle (this shows drift)
                     val globalAngle = rotationAngleDeg(Rglobal)
 
-                    Log.i("SfM", "Global Rotation: Pair $i: relRot=${relAngle.toInt()}° globalRot=${globalAngle.toInt()}°")
+                    Log.i("SfM", "Global Rotation: Pair $i: relRot=${relAngle.toInt()} deg globalRot=${globalAngle.toInt()} deg")
 
                     if (relAngle > 25.0) {
-                        Log.w("SfM", "Skipping if relative rotation to large : Pair $i SKIPPED: relative rotation too large (${relAngle.toInt()}°)")
+                        Log.w("SfM", "Skipping if relative rotation to large : Pair $i SKIPPED: relative rotation too large (${relAngle.toInt()} deg)")
                         break //continue
                     }
 
@@ -477,7 +477,7 @@ class MainActivity : AppCompatActivity() {
 
 
                     if (!translationIsValid(tref)) {
-                        Log.w("SfM", "Invalid translation at frame ${i+1} → skipping")
+                        Log.w("SfM", "Invalid translation at frame ${i+1} -> skipping")
                         Log.w("SfM", "Pair $i SKIPPED: invalid translation mag=" +
                                 "${Math.sqrt(tref.get(0,0)[0].pow(2) + tref.get(1,0)[0].pow(2) + tref.get(2,0)[0].pow(2))}")
                         break//continue
@@ -486,10 +486,7 @@ class MainActivity : AppCompatActivity() {
                     rotations.add(Rref)
                     translations.add(tref)
 
-                    // FIX: Capture matched points AFTER all pose updates are done,
-                    // and build observations correctly using both frame indices.
-                    // Previous version called getMatchedPoints() twice and used
-                    // the wrong index (pts2frame instead of pts1matched/pts2matched).
+                    // Observations are built after all pose updates, with both frame indices.
                     val frameIndexLeft  = i
                     val frameIndexRight = rotations.size - 1  // actual index of the new frame
 
@@ -596,8 +593,8 @@ class MainActivity : AppCompatActivity() {
                 runLog.set("tracks_3plus", trackBuilder.getGoodTracks(minLength = 3).size)
 
                 if (useIncremental) {
-                    // Init par: eleg nagy bazis (>= 3° relativ forgas), azon belul a legtobb inlier.
-                    // Ha egyik par sem eri el a 3°-ot, a legtobb inlieres par.
+                    // Init par: eleg nagy bazis (>= 3 deg relativ forgas), azon belul a legtobb inlier.
+                    // Ha egyik par sem eri el a 3 deg-ot, a legtobb inlieres par.
                     val initEntry = pairPoses.entries
                         .filter { it.value.angle in 3.0..25.0 }
                         .maxByOrNull { it.value.inliers }
@@ -613,7 +610,7 @@ class MainActivity : AppCompatActivity() {
 
                     val initA = initEntry.key
                     val init = initEntry.value
-                    Log.i("SFM_INCREMENTAL", "init pair $initA-${initA + 1}: inliers=${init.inliers} relRot=${"%.1f".format(init.angle)}°")
+                    Log.i("SFM_INCREMENTAL", "init pair $initA-${initA + 1}: inliers=${init.inliers} relRot=${"%.1f".format(init.angle)} deg")
 
                     val incremental = IncrementalReconstructor(K, useIncrementalBA).reconstruct(
                         numFrames = imgs.size,
@@ -711,7 +708,7 @@ class MainActivity : AppCompatActivity() {
                 Log.i(
                     "SFM_TRACK_CLOUD",
                     "triangulated track points=${trackPoints.size}/${goodTracks.size}, failed=$failedTracks " +
-                            "(angle<2°=${trackTriangulator.rejectedAngle}, behind=${trackTriangulator.rejectedBehind})"
+                            "(angle<2 deg=${trackTriangulator.rejectedAngle}, behind=${trackTriangulator.rejectedBehind})"
                 )
 
                 val trackErrors = mutableListOf<Double>()
@@ -774,7 +771,7 @@ class MainActivity : AppCompatActivity() {
 
 
 
-                // Bundle adjustment — jointly optimizes all poses and 3D points
+                // Bundle adjustment - jointly optimizes all poses and 3D points
                 val bundleAdjuster = BundleAdjuster(K, D)
                 val useBundleAdjustment = false
                 val useTrackCloud = true
@@ -812,7 +809,7 @@ class MainActivity : AppCompatActivity() {
                     Log.e("SFM_BA_INPUT", "Invalid BA input graph. Aborting before BA.")
                     runLog.finish("failed: invalid BA input graph")
                     runOnUiThread {
-                        Toast.makeText(this, "Invalid BA input graph — check logs", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Invalid BA input graph - check logs", Toast.LENGTH_LONG).show()
                     }
                     return@Thread
                 }
@@ -885,7 +882,7 @@ class MainActivity : AppCompatActivity() {
                 // Warn if BA result looks wrong
                 if (baResult.finalReprojError > 5.0) {
                     Log.w("SfM", "High reprojection error after BA (${baResult.finalReprojError}px) " +
-                            "— consider more images with better baseline")
+                            "- consider more images with better baseline")
                 }*/
 
                 // Statistical outlier removal then normalize for display
@@ -938,7 +935,7 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
-    // FIX 2: Accepts pre-computed features — no redundant extraction
+    // Uses the features already extracted for each image
     private fun findBestInitialPair(
         imgs: List<Mat>,
         allFeatures: List<Pair<org.opencv.core.MatOfKeyPoint, Mat>>,
@@ -981,8 +978,7 @@ class MainActivity : AppCompatActivity() {
         return bestIndex
     }
 
-    // FIX 4: Much wider range — previous 0.001..5.0 was room-scale only.
-    // Small object scanning produces translations in the 0.0001..50.0 range.
+    // Accepted translation norm: 0.0001..50.0 (small object scanning).
     private fun translationIsValid(t: Mat): Boolean {
         if (t.empty()) return false
         val tx = t.get(0, 0)[0]
@@ -1022,7 +1018,7 @@ class MainActivity : AppCompatActivity() {
         return centered.map { p -> Point3(p.x*scale, p.y*scale, p.z*scale) }
     }
 
-    // Resize to 1200px max — must match CameraCalibrator.TARGET_SIZE exactly
+    // Resize to 1200px max - must match CameraCalibrator.TARGET_SIZE exactly
     private fun resizeForSfM(src: Mat): Mat {
         val maxDim = CameraCalibrator.TARGET_SIZE
         val w = src.width().toDouble()
@@ -1034,7 +1030,7 @@ class MainActivity : AppCompatActivity() {
         return dst
     }
 
-    // ── Boilerplate below — unchanged ─────────────────────────────────────
+    // Export, image loading and helpers
 
     private fun exportPointCloud() {
         if (reconstructedCloud == null) {
@@ -1179,7 +1175,7 @@ class MainActivity : AppCompatActivity() {
         if (n < neighbors + 1) return points.indices.toList()
 
         // Pontonkent a k legkozelebbi szomszed atlagos tavolsaga.
-        // Korabban ez O(n²) volt (minden pontra az osszes tavolsag kiszamitasa es rendezese).
+        // Korabban ez O(n^2) volt (minden pontra az osszes tavolsag kiszamitasa es rendezese).
         // Most egyenletes racson keresunk, gyurunkent tagulva: a racs kivulrol meg nem
         // latogatott cellainak pontjai legalabb r * cell tavolsagra vannak, igy ha a k-adik
         // talalat ennel kozelebb van, a k legkozelebbi szomszed biztosan megvan.
@@ -1239,7 +1235,7 @@ class MainActivity : AppCompatActivity() {
         val threshold  = globalMean + stdRatio * globalStd
 
         val kept = points.indices.filter { meanDists[it] < threshold }
-        Log.i("SfM", "Outlier removal: ${points.size} → ${kept.size} points")
+        Log.i("SfM", "Outlier removal: ${points.size} -> ${kept.size} points")
         return kept
     }
 

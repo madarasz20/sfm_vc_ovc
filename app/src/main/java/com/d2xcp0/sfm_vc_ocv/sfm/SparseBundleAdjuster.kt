@@ -58,7 +58,7 @@ class SparseBundleAdjuster(K: Mat) {
     ): Stats? {
         val start = System.currentTimeMillis()
 
-        // ── Parameterek kigyujtese ───────────────────────────────────────────
+        // Parameterek kigyujtese
         val frames = rotations.indices.filter { rotations[it] != null && translations[it] != null }
         if (frames.size < 2 || points.isEmpty()) return null
 
@@ -142,7 +142,7 @@ class SparseBundleAdjuster(K: Mat) {
         while (iter < maxIterations) {
             iter++
 
-            // ── Linearizalas ────────────────────────────────────────────────
+            // Linearizalas
             val U = Array(nc) { DoubleArray(36) }
             val V = Array(np) { DoubleArray(9) }
             val bc = Array(nc) { DoubleArray(6) }
@@ -215,7 +215,7 @@ class SparseBundleAdjuster(K: Mat) {
                 1e6 * (meanDiag / (6 * nc) + 1.0)
             } else 0.0
 
-            // ── LM lepes probalgatas ────────────────────────────────────────
+            // LM lepes probalgatas
             var accepted = false
             var tries = 0
             while (!accepted && tries < MAX_LAMBDA_TRIES) {
@@ -341,7 +341,7 @@ class SparseBundleAdjuster(K: Mat) {
             if (!accepted) break
         }
 
-        // ── Visszairas ─────────────────────────────────────────────────────
+        // Visszairas
         for (c in 0 until nc) {
             val f = frames[c]
             val Rm = Mat(3, 3, CvType.CV_64F)
@@ -357,12 +357,12 @@ class SparseBundleAdjuster(K: Mat) {
         Log.i(
             TAG,
             "BA: cams=$nc pts=$np obs=$no iters=$iter " +
-                    "rms ${"%.3f".format(initialRms)} → ${"%.3f".format(finalRms)} px (${stats.millis} ms)"
+                    "rms ${"%.3f".format(initialRms)} -> ${"%.3f".format(finalRms)} px (${stats.millis} ms)"
         )
         return stats
     }
 
-    // ── Segedfuggvenyek ────────────────────────────────────────────────────
+    // Segedfuggvenyek
 
     private fun residual(Rc: DoubleArray, Tc: DoubleArray, P: DoubleArray, j: Int, u: Double, v: Double): DoubleArray? {
         val X = P[3 * j]; val Y = P[3 * j + 1]; val Z = P[3 * j + 2]

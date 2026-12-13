@@ -42,7 +42,7 @@ object ExifCalibrationProvider {
 
         val D = Mat.zeros(1, 5, CvType.CV_64F)
 
-        Log.i(TAG, "EXIF f35=${f35}mm, image=${targetWidth}x$targetHeight → f=${"%.1f".format(f)}px")
+        Log.i(TAG, "EXIF f35=${f35}mm, image=${targetWidth}x$targetHeight -> f=${"%.1f".format(f)}px")
         Log.i(TAG, "K=${K.dump()}")
 
         return Camera2CalibrationResult(
