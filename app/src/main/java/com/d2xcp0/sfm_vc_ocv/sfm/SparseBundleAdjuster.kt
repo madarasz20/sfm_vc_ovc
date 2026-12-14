@@ -1,3 +1,9 @@
+// MI-jeloles [AI4] (OE MI-szabalyzat, 1. sz. melleklet III.): a fajlban
+// Anthropic Claude (Claude Code, Opus 5.5) segitsegevel keszult:
+//   - a vegso bundle adjustment lepes atnezese es rendezese (2026.10.25.)
+//   - a kommentek rendezese (2026.12.13.)
+// Sajat atnezessel es a tesztek futtatasaval ellenorizve. Reszletek: README.md, "AI usage".
+
 package com.d2xcp0.sfm_vc_ocv.sfm
 
 import android.util.Log

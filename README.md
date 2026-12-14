@@ -104,6 +104,22 @@ OpenCV/             OpenCV 4.10.0 Android SDK module
 
 `CameraCalibrator` (9x6 chessboard, 28 mm squares) is kept in the code but is not connected to the UI. The pipeline uses Camera2 or EXIF calibration.
 
+## AI usage
+
+Marked according to the Óbuda University AI regulation (MI-szabályzat, Annex 1, Section III). In the thesis this is item [AI4] of the list "Használt Mesterséges Intelligencia Eszközök".
+
+Tool: Anthropic Claude (Claude Code, Opus 5.5). Every affected file starts with a `MI-jeloles [AI4]` comment that names what was done there. All changes were reviewed by the author and checked by running the tests.
+
+| Date | Work done with Claude | Files |
+| --- | --- | --- |
+| 2026-10-25 | Review and cleanup of the final bundle adjustment step | `SparseBundleAdjuster`, `IncrementalReconstructor`, `MainActivity` |
+| 2026-11-22 | Unit tests U1–U10 and the synthetic test scene | `app/src/androidTest/...` tests, `SyntheticScene`, `CalibrationMathTest` |
+| 2026-11-22 | Code moved out for testing (undistortion helper, calibration formulas) | `KeypointUndistortion`, `CalibrationMath`, `Camera2CalibrationProvider`, `ExifCalibrationProvider`, `MainActivity` |
+| 2026-11-28 | UI rework (theme, button layout, back navigation) | `MainActivity`, `PointCloudActivity`, `screens/*`, `theme/*` |
+| 2026-12-13 | Comment cleanup | files changed in that commit (see the header comments) |
+
+The rest of the code was written by the author.
+
 ## Limitations
 
 - Surfaces with little texture, such as white walls, give very few features.
